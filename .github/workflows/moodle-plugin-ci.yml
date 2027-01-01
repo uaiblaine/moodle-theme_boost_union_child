@@ -3,6 +3,11 @@ name: Moodle Plugin CI
 on:
   push:
   pull_request:
+  schedule:
+    # Run every Monday at 09:00 (Europe/Berlin) to detect breakages which are caused by changes in Boost Union
+    # or Moodle core even if nothing was pushed to Boost Union Child.
+    - cron: '0 9 * * 1'
+      timezone: 'Europe/Berlin'
   workflow_dispatch:
     inputs:
       moodle-core-branch:
@@ -19,6 +24,7 @@ jobs:
       moodle-core-branch: ${{ inputs.moodle-core-branch || github.event.client_payload.moodle-core-branch }}
       plugin-dependencies: |
         moodle-an-hochschulen/moodle-theme_boost_union,main
+        moodle-an-hochschulen/moodle-tool_imagepicker,main
       pre-install-script: |
         # Copy and modify Boost Union Behat tests to be used on Boost Union Child.
         #
@@ -53,3 +59,5 @@ jobs:
       behat-suite: "boost_union_child"
       behat-slices: 4
       behat-tags: "@theme_boost_union,@theme_boost_union_child"
+      extra-config: |
+        define('THEME_DESIGNER_CACHE_LIFETIME', 0);
